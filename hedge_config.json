@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "underlying": "QQQ",
+  "green_vix_below": 18.0,
+  "red_vix_above": 25.0,
+  "confirm_days": 2,
+  "min_dte": 60,
+  "max_dte": 100,
+  "target_dte": 80,
+  "long_strike_otm_percent": 6.0,
+  "short_strike_otm_percent": 15.0,
+  "strike_step": 5.0,
+  "contracts_amber": 1,
+  "contracts_red": 2,
+  "quarter_budget_percent_amber": 1.0,
+  "quarter_budget_percent_red": 1.5,
+  "take_profit_percent_of_width": 70.0,
+  "roll_at_dte": 30,
+  "close_if_worth_over_dollars": 100.0
+}

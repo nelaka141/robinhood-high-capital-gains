@@ -1,6 +1,6 @@
 # bot/ — Python implementation of CLAUDE.md
 
-A direct, ordered translation of the markdown spec in `../CLAUDE.md` (v2.92.0 — bump this
+A direct, ordered translation of the markdown spec in `../CLAUDE.md` (v2.93.0 — bump this
 stamp whenever CLAUDE.md's own version changes) into runnable Python. `CLAUDE.md` stays the maintained business-rules spec; this package is what actually
 executes it. Two ways to run it:
 
@@ -43,6 +43,10 @@ python3 -m bot.cli finalize --resume plan_result.json \
 # agent executes finalize_result.json's buys_to_place via its broker
 
 python3 -m bot.cli drive-push --repo-dir .   # sync state files + journal (+history) up to Drive
+
+# v2.93.0, email only, after every execution: put-spread hedge SUGGESTIONS (never an order).
+python3 -m bot.cli hedge-advice --snapshot hedge_snapshot.json --repo-dir . --out hedge_advice.json
+# if it reports needs_quotes: fetch those put bid/asks into put_quotes and run it once more
 ```
 
 None of these commands call `place_market_order`. All are read-a-JSON-file-in,
