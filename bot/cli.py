@@ -17,6 +17,8 @@ Usage:
     python3 -m bot.cli finalize --resume resume_state.json --post-sell-pnl <float> \\
                                  --buying-power <float> --repo-dir . --out finalize_result.json
 
+    python3 -m bot.cli hedge-advice --snapshot hedge_snapshot.json --repo-dir . --out hedge_advice.json
+
     python3 -m bot.cli price-cache-plan  --repo-dir . --current-date <today> --out price_fetch_plan.json
     python3 -m bot.cli price-cache-merge --repo-dir . --current-date <today> \\
                                           --bars-in fetched_bars.json --out price_cache_result.json
@@ -28,7 +30,7 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 
-from . import drive_sync, journal, market_calendar, price_cache, steps
+from . import drive_sync, hedge, journal, market_calendar, price_cache, steps
 from .config import load_portfolio_config
 from .models import RunContext, TradeIntent
 from .serialize import ctx_from_jsonable, ctx_to_jsonable, dump_json
@@ -340,6 +342,23 @@ def cmd_market_check(args: argparse.Namespace) -> None:
         )
 
 
+def cmd_hedge_advice(args: argparse.Namespace) -> None:
+    result = hedge.run(args.snapshot, args.repo_dir)
+    dump_json(result, args.out)
+    if not result.get("enabled"):
+        print(f"HEDGE ADVISOR DISABLED (hedge_config.json enabled=false). Wrote {args.out}.")
+    elif result.get("needs_quotes"):
+        nq = result["needs_quotes"]
+        print(
+            f"NEEDS QUOTES — fetch {nq['type']} quotes (bid/ask) for expiration {nq['expiration']}, "
+            f"strikes {nq['strikes']}, add them to the hedge snapshot's put_quotes, and re-run. "
+            f"Wrote {args.out}."
+        )
+    else:
+        print(f"HEDGE ADVICE OK — signal {result['signal_confirmed']}, "
+              f"{len(result['actions'])} action line(s). Wrote {args.out}.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Snapshot-driven CLAUDE.md pipeline (no broker credentials needed).")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -427,6 +446,16 @@ def main() -> None:
     )
     p_pc_merge.add_argument("--out", default="price_cache_result.json")
     p_pc_merge.set_defaults(func=cmd_price_cache_merge)
+
+    p_hedge = sub.add_parser(
+        "hedge-advice",
+        help="v2.93.0: email-only put-spread hedge suggestions (bot/hedge.py). Never places an order. "
+             "Run after all of the cycle's executions; re-run once if it reports needs_quotes.",
+    )
+    p_hedge.add_argument("--snapshot", required=True, help="hedge_snapshot.json (schema in bot/hedge.py)")
+    p_hedge.add_argument("--repo-dir", default=".")
+    p_hedge.add_argument("--out", default="hedge_advice.json")
+    p_hedge.set_defaults(func=cmd_hedge_advice)
 
     args = parser.parse_args()
     args.func(args)
