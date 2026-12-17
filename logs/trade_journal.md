@@ -1,3 +1,193 @@
+# 2026-12-17 — Scheduled Rebalance Check — EXECUTED (0 sell(s), 0 buy(s))
+
+**Status:** EXECUTED. 0 sell order(s), 0 buy order(s) sized this cycle.
+
+## Account Snapshot
+- `buying_power` (settled): **$68,342.12**
+- `cash` (ledger): **$68,342.12**
+- `current_cash` (post-cap): **$68,342.12**
+- `account_balance`: **$128,497.14**
+
+## Drawdown Audit
+Emergency liquidations: none
+
+## Unrealized-Loss Buy Guard
+- Total unrealized losses (underwater positions only): **$7,352.56** vs. `total_unrealized_losses_threshold` **$5,000.00** — **BUYS HALTED** — no buy of any kind this cycle
+
+## Excluded / Buy-Guarded Symbols (Step 2)
+- **INTC** (excluded): Profit-sell buy-guard: profit-sold 2026-09-30 @ 119.67 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-4.067%, need > -0.085% [asset-scaled, x1.70])
+- **PLTR** (excluded): Profit-sell buy-guard: profit-sold 2026-10-20 @ 193.8 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-1.091%, need > 0.222% [asset-scaled, x1.11]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.635%, need > -0.056% [asset-scaled, x1.11])
+- **MU** (excluded): Profit-sell buy-guard: profit-sold 2026-09-08 @ 1020.06 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.440%, need > 0.440% [asset-scaled, x2.20]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-7.131%, need > -0.110% [asset-scaled, x2.20])
+- **SOXL** (excluded): liquidated 2026-07-16 @ 147.6401 — recovery (5.0%) or cooldown (6d) not yet met
+- **ARM** (excluded): Profit-sell buy-guard: profit-sold 2026-09-21 @ 302.14 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-2.383%, need > 0.387% [asset-scaled, x1.94]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-7.531%, need > -0.097% [asset-scaled, x1.94])
+- **SMCI** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 43.33 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-7.984%, need > -0.082% [asset-scaled, x1.65])
+- **IONQ** (excluded): Profit-sell buy-guard: profit-sold 2026-09-28 @ 46.998 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-4.213%, need > 0.410% [asset-scaled, x2.05]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.651%, need > -0.102% [asset-scaled, x2.05])
+- **SPCX** (excluded): Profit-sell buy-guard: profit-sold 2026-11-18 @ 141.98 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-1.534%, need > 0.203% [asset-scaled, x1.01])
+- **TSLA** (excluded): Profit-sell buy-guard: profit-sold 2026-12-02 @ 426.88 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.956%, need > 0.255% [asset-scaled, x1.28])
+- **NVDA** (excluded): Profit-sell buy-guard: profit-sold 2026-09-21 @ 224.645 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.014%, need > -0.121% [asset-scaled, x2.42])
+- **ORCL** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 142.52 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-8.209%, need > 0.294% [asset-scaled, x1.47]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.463%, need > -0.073% [asset-scaled, x1.47])
+- **HOOD** (excluded): liquidated 2026-11-16 @ 74.9 — recovery (5.0%) or cooldown (6d) not yet met
+- **AAPL** (excluded): Profit-sell buy-guard: profit-sold 2026-09-11 @ 331.28 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.009%, need > 0.028% [asset-scaled, x0.35])
+- **META** (excluded): Profit-sell buy-guard: profit-sold 2026-10-05 @ 740.2801 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.853%, need > -0.045% [asset-scaled, x0.91])
+- **IBM** (excluded): Profit-sell buy-guard: profit-sold 2026-12-03 @ 274.585 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.802%, need > -0.042% [asset-scaled, x0.83]); upturn not confirmed (leg3 close_yesterday→today change=-0.764%, need > 0.066% [asset-scaled, x0.83])
+- **LLY** (excluded): Profit-sell buy-guard: profit-sold 2026-11-10 @ 1415.74 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.670%, need > 0.036% [asset-scaled, x0.45])
+- **JNJ** (excluded): Profit-sell buy-guard: profit-sold 2026-08-19 @ 275.33 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.887%, need > 0.032% [asset-scaled, x0.40])
+- **JPM** (excluded): Profit-sell buy-guard: profit-sold 2026-11-10 @ 343.61 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.541%, need > -0.020% [asset-scaled, x0.40])
+- **BRK.B** (excluded): Profit-sell buy-guard: profit-sold 2026-10-20 @ 537.475 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.702%, need > -0.012% [asset-scaled, x0.24]); upturn not confirmed (leg3 close_yesterday→today change=+0.019%, need > 0.019% [asset-scaled, x0.24])
+- **V** (excluded): Profit-sell buy-guard: profit-sold 2026-08-26 @ 383.44 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.452%, need > -0.020% [asset-scaled, x0.40])
+- **HD** (excluded): Profit-sell buy-guard: profit-sold 2026-11-12 @ 353.53 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.351%, need > 0.030% [asset-scaled, x0.38])
+- **CAT** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 853.37 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.868%, need > -0.047% [asset-scaled, x0.94])
+- **WMT** (excluded): Profit-sell buy-guard: profit-sold 2026-11-16 @ 129.18 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.420%, need > 0.027% [asset-scaled, x0.33])
+- **PG** (excluded): Profit-sell buy-guard: profit-sold 2026-10-30 @ 164.365 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.547%, need > -0.011% [asset-scaled, x0.23]); upturn not confirmed (leg3 close_yesterday→today change=-0.497%, need > 0.018% [asset-scaled, x0.23])
+- **COST** (excluded): Profit-sell buy-guard: profit-sold 2026-10-30 @ 1012.9 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.168%, need > -0.014% [asset-scaled, x0.27]); upturn not confirmed (leg3 close_yesterday→today change=-0.152%, need > 0.022% [asset-scaled, x0.27])
+- **XOM** (excluded): Profit-sell buy-guard: profit-sold 2026-09-09 @ 164.59 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.180%, need > -0.024% [asset-scaled, x0.49])
+- **COP** (excluded): Profit-sell buy-guard: profit-sold 2026-09-04 @ 133.4425 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.396%, need > -0.026% [asset-scaled, x0.52])
+- **FCX** (excluded): Profit-sell buy-guard: profit-sold 2026-09-22 @ 73.75 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.644%, need > -0.054% [asset-scaled, x1.07])
+- **TQQQ** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-09 @ 81.355 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-5.090%, need > -0.105% [asset-scaled, x2.09])
+- **GOOG** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-13 @ 353.38 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.122%, need > -0.038% [asset-scaled, x0.76])
+- **AMD** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-08 @ 491.68 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-1.499%, need > 0.363% [asset-scaled, x1.81]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-7.948%, need > -0.091% [asset-scaled, x1.81])
+- **NEE** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-04 @ 86.9098 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.107%, need > -0.018% [asset-scaled, x0.36])
+- **VRT** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-29 @ 253.0 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-6.679%, need > -0.084% [asset-scaled, x1.68])
+- **AVGO** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-08-05 @ 422.59 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.487%, need > 0.258% [asset-scaled, x1.29]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.853%, need > -0.064% [asset-scaled, x1.29])
+- **F** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-08-14 @ 14.4276 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.521%, need > -0.038% [asset-scaled, x0.75])
+- **GM** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-10 @ 89.23 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.997%, need > -0.032% [asset-scaled, x0.64])
+- **NFLX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-02 @ 82.035 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.721%, need > -0.028% [asset-scaled, x0.56])
+- **UNH** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-22 @ 425.58 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.328%, need > -0.042% [asset-scaled, x0.84])
+- **LTRN** (buy-guarded only): Buy-timing guard — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-5.381%, need > 0.489% [asset-scaled, x2.44]); upturn not confirmed (leg3 close_yesterday→today change=-9.865%, need > 0.196% [asset-scaled, x2.44])
+- **CVX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-06 @ 208.5137 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.709%, need > -0.026% [asset-scaled, x0.52])
+- **PLD** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-11 @ 130.28 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.071%, need > 0.059% [asset-scaled, x0.30])
+- **AMT** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-30 @ 188.19 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-1.036%, need > 0.085% [asset-scaled, x0.43]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.093%, need > -0.021% [asset-scaled, x0.43]); upturn not confirmed (leg3 close_yesterday→today change=-0.359%, need > 0.034% [asset-scaled, x0.43])
+- **EQIX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-09 @ 1064.59 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-3.956%, need > 0.122% [asset-scaled, x0.61]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.348%, need > -0.030% [asset-scaled, x0.61])
+- **SHW** (buy-guarded only): Buy-timing guard — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.319%, need > 0.039% [asset-scaled, x0.49])
+
+## Blocked Assets (`blocked` list)
+- **LTRN**: blocked; forceSell trigger not yet met (needs price > $4.50, currently $0.22) — staying frozen this cycle
+
+## Underweight Fill Ranking — Momentum_Score
+| Symbol | RSI14 | EMA9_now | EMA9_prior | Price_vs_EMA% | EMA_Slope% | Score |
+|---|---|---|---|---|---|---|
+| AVGO | 59.31 | 340.43 | 321.61 | +10.49 | +5.85 | +25.65 |
+| AMT | 57.58 | 189.90 | 186.45 | +2.64 | +1.85 | +12.07 |
+| AMD | 47.67 | 432.08 | 445.44 | +12.58 | -3.00 | +7.24 |
+| EQIX | 52.22 | 1006.51 | 1007.30 | +4.84 | -0.08 | +6.99 |
+| VRT | 49.33 | 177.78 | 186.76 | +8.73 | -4.81 | +3.25 |
+| NFLX | 47.40 | 59.66 | 59.54 | +0.30 | +0.19 | -2.11 |
+| GM | 48.06 | 82.74 | 83.39 | +0.46 | -0.78 | -2.26 |
+| F | 47.42 | 11.57 | 11.76 | -0.40 | -1.61 | -4.59 |
+| AMZN | 45.22 | 253.32 | 257.53 | +1.26 | -1.63 | -5.15 |
+| PLD | 44.65 | 126.54 | 127.41 | +0.06 | -0.68 | -5.97 |
+| TQQQ | 43.61 | 46.15 | 49.48 | +6.86 | -6.72 | -6.26 |
+| GE | 44.52 | 332.76 | 335.24 | -2.95 | -0.74 | -9.17 |
+| GOOG | 40.13 | 269.02 | 282.09 | +0.72 | -4.63 | -13.79 |
+| SHW | 39.58 | 345.93 | 357.25 | -4.43 | -3.17 | -18.02 |
+| SO | 31.30 | 92.92 | 95.03 | -2.02 | -2.22 | -22.94 |
+| NEE | 33.16 | 82.05 | 85.87 | -2.04 | -4.45 | -23.33 |
+| LIN | 30.73 | 504.00 | 521.80 | -2.58 | -3.41 | -25.26 |
+| UNH | 26.81 | 346.27 | 358.94 | -1.30 | -3.53 | -28.01 |
+| UNP | 28.30 | 286.38 | 297.45 | -3.50 | -3.72 | -28.91 |
+| DUK | 26.16 | 127.51 | 130.87 | -2.77 | -2.57 | -29.18 |
+| COIN | 31.45 | 95.74 | 102.63 | -5.52 | -6.71 | -30.78 |
+| CVX | 24.51 | 201.47 | 212.24 | -2.63 | -5.07 | -33.20 |
+| MSFT | 22.70 | 442.44 | 471.15 | -1.50 | -6.09 | -34.89 |
+| MSTR | 23.12 | 62.67 | 72.87 | -8.35 | -13.99 | -49.22 |
+
+## Tax Reserve
+- `net_realized_gains_ytd_pretrade`: **$75,780.60**
+- `net_realized_gains_ytd_effective` (post-sells): **$75,780.60**
+- `total_paid_taxes` (all years, `tax/paid_taxes_by_year.json`): **$25,000.00**
+- `tax_reserve` (final, after subtracting paid taxes): **$16,679.33**
+
+## GET THE PROFITS Sells
+- none fired this cycle
+
+## Sell Cleanup Pass
+- none fired this cycle
+
+## Buys (Underweight fills, momentum-ranked top-down)
+- none fired this cycle
+
+## Position Cap Top-Up (leftover-cash pass toward `max_position_value`)
+- none this cycle
+
+## Total_High_Beta_Gains_Realized: **$0.00**
+## Total_Cleanup_Gains_Realized: **$0.00**
+
+## SKIPPED/PENDING
+| Symbol | Reason | Would-be action |
+|---|---|---|
+| ALL | total unrealized losses $7,352.56 exceed total_unrealized_losses_threshold $5,000.00 — no buys this cycle | any buy |
+| GOOG | loss-lot sell guard: every sellable lot is at or above the current price ($270.95) — nothing can be sold at a gain | partial profit-take sale |
+| TQQQ | loss-lot sell guard: every sellable lot is at or above the current price ($49.31) — nothing can be sold at a gain | partial profit-take sale |
+| AMD | loss-lot sell guard: every sellable lot is at or above the current price ($486.42) — nothing can be sold at a gain | partial profit-take sale |
+| NEE | loss-lot sell guard: every sellable lot is at or above the current price ($80.38) — nothing can be sold at a gain | partial profit-take sale |
+| VRT | loss-lot sell guard: every sellable lot is at or above the current price ($193.29) — nothing can be sold at a gain | partial profit-take sale |
+| AVGO | loss-lot sell guard: every sellable lot is at or above the current price ($376.14) — nothing can be sold at a gain | partial profit-take sale |
+| F | loss-lot sell guard: every sellable lot is at or above the current price ($11.53) — nothing can be sold at a gain | partial profit-take sale |
+| GM | loss-lot sell guard: every sellable lot is at or above the current price ($83.11) — nothing can be sold at a gain | partial profit-take sale |
+| NFLX | loss-lot sell guard: every sellable lot is at or above the current price ($59.84) — nothing can be sold at a gain | partial profit-take sale |
+| UNH | loss-lot sell guard: every sellable lot is at or above the current price ($341.78) — nothing can be sold at a gain | partial profit-take sale |
+| GE | loss-lot sell guard: every sellable lot is at or above the current price ($322.95) — nothing can be sold at a gain | partial profit-take sale |
+| CVX | loss-lot sell guard: every sellable lot is at or above the current price ($196.16) — nothing can be sold at a gain | partial profit-take sale |
+| SO | loss-lot sell guard: every sellable lot is at or above the current price ($91.04) — nothing can be sold at a gain | partial profit-take sale |
+| PLD | loss-lot sell guard: every sellable lot is at or above the current price ($126.61) — nothing can be sold at a gain | partial profit-take sale |
+| SHW | loss-lot sell guard: every sellable lot is at or above the current price ($330.59) — nothing can be sold at a gain | partial profit-take sale |
+
+## Dormant Assets (no activity > 5d)
+| Symbol | Days Dormant | Last Activity | Unrealized $ | Unrealized % |
+|---|---|---|---|---|
+| LTRN | never | n/a | $-2,033.10 | -96.81% |
+| SHW | 133d | 2026-08-06 | $-176.73 | -8.83% |
+| GE | 132d | 2026-08-07 | $-325.39 | -13.24% |
+| AVGO | 127d | 2026-08-12 | $-456.08 | -10.66% |
+| F | 125d | 2026-08-14 | $-487.10 | -21.76% |
+| NFLX | 106d | 2026-09-02 | $-1.74 | -25.95% |
+| TQQQ | 69d | 2026-10-09 | $-13.25 | -38.83% |
+| GOOG | 65d | 2026-10-13 | $-1,313.94 | -23.94% |
+| AMD | 65d | 2026-10-13 | $-1,127.73 | -18.80% |
+| VRT | 44d | 2026-11-03 | $-1,043.11 | -17.31% |
+| UNH | 44d | 2026-11-03 | $-1,061.80 | -17.30% |
+| CVX | 42d | 2026-11-05 | $-627.35 | -10.59% |
+| SO | 42d | 2026-11-05 | $-191.52 | -3.23% |
+| AMT | 38d | 2026-11-09 | $98.72 | +2.43% |
+| PLD | 36d | 2026-11-11 | $-9.51 | -6.64% |
+| NEE | 35d | 2026-11-12 | $-398.09 | -8.66% |
+| GM | 30d | 2026-11-17 | $-119.23 | -1.99% |
+| EQIX | 30d | 2026-11-17 | $14.39 | +0.24% |
+
+## Loss-Only Lot Assets (every sellable lot underwater)
+16 asset(s), $49,975.95 market value, $-9,449.31 total unrealized. GET THE PROFITS is structurally unable to fire on these (the loss-lot sell guard leaves no sellable lot), so they can only exit via an emergency stop or a manual action.
+
+Unrealized figures are on the LOT basis (summed over the actual lots), not the broker's blended `avg_cost_basis` — so they can never contradict this list's own membership test.
+
+| Symbol | Qty | Lot Cost | Price | Market Value | Unrealized $ | Unrealized % | Lots | Best/Worst Lot Cost |
+|---|---|---|---|---|---|---|---|---|
+| LTRN | 300.0000 | $7.00 | $0.22 | $66.90 | $-2,033.10 | -96.81% | 1 | $7.00 / $7.00 |
+| TQQQ | 0.4232 | $80.62 | $49.31 | $20.87 | $-13.25 | -38.83% | 1 | $80.62 / $80.62 |
+| NFLX | 0.0830 | $80.80 | $59.84 | $4.97 | $-1.74 | -25.95% | 1 | $80.80 / $80.80 |
+| GOOG ⚠ | 15.4110 | $360.29 | $270.95 | $4,175.61 | $-1,376.83 | -24.80% | 8 | $344.59 / $377.51 |
+| F | 151.9817 | $14.73 | $11.53 | $1,751.59 | $-486.59 | -21.74% | 4 | $14.30 / $14.85 |
+| AMD | 10.0167 | $599.00 | $486.42 | $4,872.27 | $-1,127.73 | -18.80% | 1 | $599.00 / $599.00 |
+| UNH | 14.8483 | $413.37 | $341.78 | $5,074.84 | $-1,063.00 | -17.32% | 2 | $403.15 / $413.61 |
+| VRT | 25.7717 | $233.77 | $193.29 | $4,981.55 | $-1,043.20 | -17.32% | 2 | $233.24 / $233.79 |
+| GE | 6.6016 | $372.24 | $322.95 | $2,132.00 | $-325.42 | -13.24% | 2 | $356.04 / $373.67 |
+| AVGO | 10.1667 | $421.00 | $376.14 | $3,824.08 | $-456.11 | -10.66% | 2 | $377.86 / $423.11 |
+| CVX | 27.0000 | $219.40 | $196.16 | $5,296.45 | $-627.35 | -10.59% | 1 | $219.40 / $219.40 |
+| SHW | 5.5210 | $362.60 | $330.59 | $1,825.19 | $-176.73 | -8.83% | 1 | $362.60 / $362.60 |
+| NEE | 52.2424 | $88.00 | $80.38 | $4,199.24 | $-398.01 | -8.66% | 8 | $83.94 / $90.00 |
+| PLD | 1.0562 | $135.62 | $126.61 | $133.74 | $-9.51 | -6.64% | 2 | $129.03 / $139.86 |
+| SO | 63.0000 | $94.08 | $91.04 | $5,735.52 | $-191.52 | -3.23% | 1 | $94.08 / $94.08 |
+| GM | 70.7589 | $84.80 | $83.11 | $5,881.13 | $-119.23 | -1.99% | 1 | $84.80 / $84.80 |
+
+⚠ = the broker's blended `avg_cost_basis` materially disagrees with the cost of the actual lots, so the two views of this position tell different stories:
+- **GOOG**: `avg_cost_basis` $356.21 vs. lot-weighted $360.29 (price $270.95) — the blended average implies -23.94%, the lots imply -24.80%
+
+## Deferred Wash-Sale Loss Tracking (v2.84.0, observational)
+- none this cycle
+
+## Orders Placed
+```
+```
+
 # 2026-12-16 — Scheduled Rebalance Check — EXECUTED (0 sell(s), 0 buy(s))
 
 **Status:** EXECUTED. 0 sell order(s), 0 buy order(s) sized this cycle.
@@ -748,197 +938,6 @@ Unrealized figures are on the LOT basis (summed over the actual lots), not the b
 
 ⚠ = the broker's blended `avg_cost_basis` materially disagrees with the cost of the actual lots, so the two views of this position tell different stories:
 - **GOOG**: `avg_cost_basis` $356.21 vs. lot-weighted $360.29 (price $264.39) — the blended average implies -25.78%, the lots imply -26.62%
-
-## Deferred Wash-Sale Loss Tracking (v2.84.0, observational)
-- none this cycle
-
-## Orders Placed
-```
-```
-
-# 2026-12-14 — Scheduled Rebalance Check — EXECUTED (0 sell(s), 0 buy(s))
-
-**Status:** EXECUTED. 0 sell order(s), 0 buy order(s) sized this cycle.
-
-## Account Snapshot
-- `buying_power` (settled): **$68,342.12**
-- `cash` (ledger): **$68,342.12**
-- `current_cash` (post-cap): **$68,342.12**
-- `account_balance`: **$126,732.59**
-
-## Drawdown Audit
-Emergency liquidations: none
-
-## Unrealized-Loss Buy Guard
-- Total unrealized losses (underwater positions only): **$9,012.68** vs. `total_unrealized_losses_threshold` **$5,000.00** — **BUYS HALTED** — no buy of any kind this cycle
-
-## Excluded / Buy-Guarded Symbols (Step 2)
-- **INTC** (excluded): Profit-sell buy-guard: profit-sold 2026-09-30 @ 119.67 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.594%, need > -0.085% [asset-scaled, x1.70]); upturn not confirmed (leg3 close_yesterday→today change=-3.465%, need > 0.136% [asset-scaled, x1.70])
-- **PLTR** (excluded): Profit-sell buy-guard: profit-sold 2026-10-20 @ 193.8 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.623%, need > 0.093% [asset-scaled, x1.16])
-- **MU** (excluded): Profit-sell buy-guard: profit-sold 2026-09-08 @ 1020.06 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-6.085%, need > -0.110% [asset-scaled, x2.21])
-- **SOXL** (excluded): liquidated 2026-07-16 @ 147.6401 — recovery (5.0%) or cooldown (6d) not yet met
-- **MSTR** (excluded): Profit-sell buy-guard: profit-sold 2026-10-12 @ 155.37 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.417%, need > 0.146% [asset-scaled, x1.83])
-- **COIN** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 198.75 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.398%, need > 0.119% [asset-scaled, x1.49])
-- **ARM** (excluded): Profit-sell buy-guard: profit-sold 2026-09-21 @ 302.14 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.125%, need > -0.096% [asset-scaled, x1.92]); upturn not confirmed (leg3 close_yesterday→today change=-1.540%, need > 0.154% [asset-scaled, x1.92])
-- **SMCI** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 43.33 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.442%, need > 0.127% [asset-scaled, x1.59])
-- **IONQ** (excluded): liquidated 2026-10-30 @ 29.02 — recovery (5.0%) or cooldown (6d) not yet met
-- **SPCX** (excluded): Profit-sell buy-guard: profit-sold 2026-11-18 @ 141.98 (full exit) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.844%, need > 0.204% [asset-scaled, x1.02]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.771%, need > -0.051% [asset-scaled, x1.02])
-- **AMZN** (excluded): Profit-sell buy-guard: profit-sold 2026-11-18 @ 262.07 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.985%, need > -0.035% [asset-scaled, x0.70])
-- **TSLA** (excluded): Profit-sell buy-guard: profit-sold 2026-12-02 @ 426.88 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.357%, need > -0.063% [asset-scaled, x1.26])
-- **NVDA** (excluded): Profit-sell buy-guard: profit-sold 2026-09-21 @ 224.645 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.561%, need > -0.120% [asset-scaled, x2.40]); upturn not confirmed (leg3 close_yesterday→today change=-1.537%, need > 0.192% [asset-scaled, x2.40])
-- **ORCL** (excluded): Profit-sell buy-guard: profit-sold 2026-10-02 @ 142.52 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.422%, need > -0.066% [asset-scaled, x1.31])
-- **MSFT** (excluded): Profit-sell buy-guard: profit-sold 2026-10-06 @ 532.34 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-2.562%, need > 0.046% [asset-scaled, x0.58])
-- **HOOD** (excluded): liquidated 2026-11-16 @ 74.9 — recovery (5.0%) or cooldown (6d) not yet met
-- **AAPL** (excluded): Profit-sell buy-guard: profit-sold 2026-09-11 @ 331.28 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-2.111%, need > 0.027% [asset-scaled, x0.34])
-- **META** (excluded): Profit-sell buy-guard: profit-sold 2026-10-05 @ 740.2801 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-5.743%, need > -0.044% [asset-scaled, x0.88]); upturn not confirmed (leg3 close_yesterday→today change=-3.877%, need > 0.071% [asset-scaled, x0.88])
-- **IBM** (excluded): Profit-sell buy-guard: profit-sold 2026-12-03 @ 274.585 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.325%, need > 0.071% [asset-scaled, x0.89])
-- **LLY** (excluded): Profit-sell buy-guard: profit-sold 2026-11-10 @ 1415.74 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.357%, need > -0.023% [asset-scaled, x0.45]); upturn not confirmed (leg3 close_yesterday→today change=-0.441%, need > 0.036% [asset-scaled, x0.45])
-- **JNJ** (excluded): Profit-sell buy-guard: profit-sold 2026-08-19 @ 275.33 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.496%, need > -0.020% [asset-scaled, x0.40])
-- **JPM** (excluded): Profit-sell buy-guard: profit-sold 2026-11-10 @ 343.61 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-2.252%, need > 0.033% [asset-scaled, x0.41])
-- **HD** (excluded): Profit-sell buy-guard: profit-sold 2026-11-12 @ 353.53 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.255%, need > -0.018% [asset-scaled, x0.35]); upturn not confirmed (leg3 close_yesterday→today change=-1.393%, need > 0.028% [asset-scaled, x0.35])
-- **UNP** (excluded): Profit-sell buy-guard: profit-sold 2026-11-10 @ 300.32 (full exit) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.712%, need > -0.020% [asset-scaled, x0.41]); upturn not confirmed (leg3 close_yesterday→today change=-0.990%, need > 0.033% [asset-scaled, x0.41])
-- **WMT** (excluded): Profit-sell buy-guard: profit-sold 2026-11-16 @ 129.18 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.387%, need > 0.026% [asset-scaled, x0.33])
-- **PG** (excluded): Profit-sell buy-guard: profit-sold 2026-10-30 @ 164.365 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.081%, need > 0.021% [asset-scaled, x0.26])
-- **COST** (excluded): Profit-sell buy-guard: profit-sold 2026-10-30 @ 1012.9 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-1.018%, need > 0.021% [asset-scaled, x0.26])
-- **XOM** (excluded): Profit-sell buy-guard: profit-sold 2026-09-09 @ 164.59 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.813%, need > 0.038% [asset-scaled, x0.48])
-- **COP** (excluded): Profit-sell buy-guard: profit-sold 2026-09-04 @ 133.4425 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-2.063%, need > 0.041% [asset-scaled, x0.51])
-- **LIN** (excluded): Profit-sell buy-guard: profit-sold 2026-11-11 @ 526.11 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.213%, need > 0.027% [asset-scaled, x0.34])
-- **FCX** (excluded): Profit-sell buy-guard: profit-sold 2026-09-22 @ 73.75 (full exit) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-3.612%, need > 0.089% [asset-scaled, x1.11])
-- **TQQQ** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-09 @ 81.355 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.423%, need > -0.105% [asset-scaled, x2.10]); upturn not confirmed (leg3 close_yesterday→today change=-2.082%, need > 0.168% [asset-scaled, x2.10])
-- **GOOG** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-13 @ 353.38 (partial, remainder still held) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.125%, need > 0.063% [asset-scaled, x0.79])
-- **AMD** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-08 @ 491.68 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.102%, need > -0.089% [asset-scaled, x1.78]); upturn not confirmed (leg3 close_yesterday→today change=-1.603%, need > 0.142% [asset-scaled, x1.78])
-- **VRT** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-29 @ 253.0 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-1.059%, need > -0.083% [asset-scaled, x1.65])
-- **AVGO** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-08-05 @ 422.59 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-1.786%, need > 0.269% [asset-scaled, x1.34]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-7.991%, need > -0.067% [asset-scaled, x1.34])
-- **F** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-08-14 @ 14.4276 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.242%, need > -0.039% [asset-scaled, x0.77]); upturn not confirmed (leg3 close_yesterday→today change=-0.633%, need > 0.062% [asset-scaled, x0.77])
-- **GM** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-10 @ 89.23 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.891%, need > -0.031% [asset-scaled, x0.62]); upturn not confirmed (leg3 close_yesterday→today change=-1.349%, need > 0.050% [asset-scaled, x0.62])
-- **NFLX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-09-02 @ 82.035 (partial, remainder still held) — blocked because: earlier dip not confirmed (leg1 close_2d_back→close_1d_back change=-0.084%, need > 0.103% [asset-scaled, x0.52]); dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.199%, need > -0.026% [asset-scaled, x0.52]); upturn not confirmed (leg3 close_yesterday→today change=-4.192%, need > 0.041% [asset-scaled, x0.52])
-- **GE** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-08-05 @ 382.1775 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-3.283%, need > -0.029% [asset-scaled, x0.59]); upturn not confirmed (leg3 close_yesterday→today change=-1.553%, need > 0.047% [asset-scaled, x0.59])
-- **LTRN** (buy-guarded only): Buy-timing guard — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-10.798%, need > -0.123% [asset-scaled, x2.46]); upturn not confirmed (leg3 close_yesterday→today change=-3.930%, need > 0.197% [asset-scaled, x2.46])
-- **CVX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-06 @ 208.5137 (partial, remainder still held) — blocked because: upturn not confirmed (leg3 close_yesterday→today change=-0.854%, need > 0.041% [asset-scaled, x0.51])
-- **PLD** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-11 @ 130.28 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.579%, need > -0.015% [asset-scaled, x0.29])
-- **AMT** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-10-30 @ 188.19 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.621%, need > -0.024% [asset-scaled, x0.49])
-- **EQIX** (buy-guarded only): Profit-sell buy-guard: profit-sold 2026-11-09 @ 1064.59 (partial, remainder still held) — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-0.755%, need > -0.027% [asset-scaled, x0.54]); upturn not confirmed (leg3 close_yesterday→today change=-0.125%, need > 0.043% [asset-scaled, x0.54])
-- **SHW** (buy-guarded only): Buy-timing guard — blocked because: dip not confirmed (leg2 close_1d_back→close_yesterday change=-2.117%, need > -0.023% [asset-scaled, x0.46]); upturn not confirmed (leg3 close_yesterday→today change=-2.618%, need > 0.037% [asset-scaled, x0.46])
-
-## Blocked Assets (`blocked` list)
-- **LTRN**: blocked; forceSell trigger not yet met (needs price > $4.50, currently $0.25) — staying frozen this cycle
-
-## Underweight Fill Ranking — Momentum_Score
-| Symbol | RSI14 | EMA9_now | EMA9_prior | Price_vs_EMA% | EMA_Slope% | Score |
-|---|---|---|---|---|---|---|
-| AVGO | 53.99 | 327.72 | 329.81 | +7.45 | -0.63 | +10.81 |
-| GE | 57.57 | 337.53 | 332.25 | +1.00 | +1.59 | +10.16 |
-| NFLX | 52.30 | 60.13 | 59.71 | -1.22 | +0.72 | +1.79 |
-| V | 50.72 | 431.01 | 426.18 | -0.14 | +1.13 | +1.72 |
-| AMT | 47.96 | 187.33 | 184.37 | +1.39 | +1.61 | +0.97 |
-| GM | 47.48 | 83.33 | 83.35 | -0.39 | -0.03 | -2.93 |
-| SHW | 50.20 | 354.35 | 357.04 | -3.21 | -0.75 | -3.77 |
-| F | 47.28 | 11.70 | 11.79 | -0.86 | -0.79 | -4.37 |
-| PLD | 39.94 | 126.57 | 127.33 | +0.94 | -0.60 | -9.72 |
-| SO | 42.00 | 94.35 | 95.03 | -1.70 | -0.72 | -10.42 |
-| DUK | 38.53 | 129.79 | 131.08 | -2.10 | -0.98 | -14.55 |
-| EQIX | 37.43 | 998.60 | 1008.90 | -1.40 | -1.02 | -15.00 |
-| VRT | 40.78 | 181.41 | 193.38 | -4.78 | -6.19 | -20.18 |
-| GOOG | 36.42 | 276.57 | 284.05 | -4.38 | -2.63 | -20.59 |
-| CAT | 36.16 | 557.30 | 576.84 | -3.94 | -3.39 | -21.17 |
-| AMD | 38.14 | 434.59 | 461.67 | -4.82 | -5.86 | -22.54 |
-| TQQQ | 39.16 | 48.04 | 50.91 | -6.36 | -5.63 | -22.83 |
-| BRK.B | 26.72 | 571.15 | 577.86 | -1.60 | -1.16 | -26.04 |
-| UNH | 28.66 | 353.87 | 359.28 | -3.23 | -1.51 | -26.08 |
-| NEE | 28.85 | 84.17 | 86.15 | -4.16 | -2.30 | -27.61 |
-| CVX | 24.30 | 209.26 | 212.54 | -5.96 | -1.54 | -33.20 |
-
-## Tax Reserve
-- `net_realized_gains_ytd_pretrade`: **$75,780.60**
-- `net_realized_gains_ytd_effective` (post-sells): **$75,780.60**
-- `total_paid_taxes` (all years, `tax/paid_taxes_by_year.json`): **$25,000.00**
-- `tax_reserve` (final, after subtracting paid taxes): **$16,679.33**
-
-## GET THE PROFITS Sells
-- none fired this cycle
-
-## Sell Cleanup Pass
-- none fired this cycle
-
-## Buys (Underweight fills, momentum-ranked top-down)
-- none fired this cycle
-
-## Position Cap Top-Up (leftover-cash pass toward `max_position_value`)
-- none this cycle
-
-## Total_High_Beta_Gains_Realized: **$0.00**
-## Total_Cleanup_Gains_Realized: **$0.00**
-
-## SKIPPED/PENDING
-| Symbol | Reason | Would-be action |
-|---|---|---|
-| ALL | total unrealized losses $9,012.68 exceed total_unrealized_losses_threshold $5,000.00 — no buys this cycle | any buy |
-| GOOG | loss-lot sell guard: every sellable lot is at or above the current price ($264.47) — nothing can be sold at a gain | partial profit-take sale |
-| TQQQ | loss-lot sell guard: every sellable lot is at or above the current price ($44.98) — nothing can be sold at a gain | partial profit-take sale |
-| AMD | loss-lot sell guard: every sellable lot is at or above the current price ($413.65) — nothing can be sold at a gain | partial profit-take sale |
-| NEE | loss-lot sell guard: every sellable lot is at or above the current price ($80.67) — nothing can be sold at a gain | partial profit-take sale |
-| VRT | loss-lot sell guard: every sellable lot is at or above the current price ($172.75) — nothing can be sold at a gain | partial profit-take sale |
-| AVGO | loss-lot sell guard: every sellable lot is at or above the current price ($352.15) — nothing can be sold at a gain | partial profit-take sale |
-| F | loss-lot sell guard: every sellable lot is at or above the current price ($11.60) — nothing can be sold at a gain | partial profit-take sale |
-| GM | loss-lot sell guard: every sellable lot is at or above the current price ($83.01) — nothing can be sold at a gain | partial profit-take sale |
-| NFLX | loss-lot sell guard: every sellable lot is at or above the current price ($59.40) — nothing can be sold at a gain | partial profit-take sale |
-| UNH | loss-lot sell guard: every sellable lot is at or above the current price ($342.43) — nothing can be sold at a gain | partial profit-take sale |
-| GE | loss-lot sell guard: every sellable lot is at or above the current price ($340.89) — nothing can be sold at a gain | partial profit-take sale |
-| CVX | loss-lot sell guard: every sellable lot is at or above the current price ($196.79) — nothing can be sold at a gain | partial profit-take sale |
-| SO | loss-lot sell guard: every sellable lot is at or above the current price ($92.74) — nothing can be sold at a gain | partial profit-take sale |
-| PLD | loss-lot sell guard: every sellable lot is at or above the current price ($127.75) — nothing can be sold at a gain | partial profit-take sale |
-| EQIX | loss-lot sell guard: every sellable lot is at or above the current price ($984.58) — nothing can be sold at a gain | partial profit-take sale |
-| SHW | loss-lot sell guard: every sellable lot is at or above the current price ($342.98) — nothing can be sold at a gain | partial profit-take sale |
-
-## Dormant Assets (no activity > 5d)
-| Symbol | Days Dormant | Last Activity | Unrealized $ | Unrealized % |
-|---|---|---|---|---|
-| LTRN | never | n/a | $-2,024.43 | -96.40% |
-| SHW | 130d | 2026-08-06 | $-108.32 | -5.41% |
-| GE | 129d | 2026-08-07 | $-206.93 | -8.42% |
-| AVGO | 124d | 2026-08-12 | $-700.02 | -16.35% |
-| F | 122d | 2026-08-14 | $-476.22 | -21.27% |
-| NFLX | 103d | 2026-09-02 | $-1.78 | -26.49% |
-| TQQQ | 66d | 2026-10-09 | $-15.08 | -44.20% |
-| GOOG | 62d | 2026-10-13 | $-1,413.81 | -25.75% |
-| AMD | 62d | 2026-10-13 | $-1,856.59 | -30.94% |
-| VRT | 41d | 2026-11-03 | $-1,572.72 | -26.10% |
-| UNH | 41d | 2026-11-03 | $-1,052.22 | -17.15% |
-| CVX | 39d | 2026-11-05 | $-610.47 | -10.31% |
-| SO | 39d | 2026-11-05 | $-84.42 | -1.42% |
-| AMT | 35d | 2026-11-09 | $-7.37 | -0.18% |
-| PLD | 33d | 2026-11-11 | $-8.31 | -5.80% |
-| NEE | 32d | 2026-11-12 | $-383.20 | -8.34% |
-| GM | 27d | 2026-11-17 | $-126.66 | -2.11% |
-| EQIX | 27d | 2026-11-17 | $-388.56 | -6.48% |
-
-## Loss-Only Lot Assets (every sellable lot underwater)
-17 asset(s), $54,331.90 market value, $-11,093.38 total unrealized. GET THE PROFITS is structurally unable to fire on these (the loss-lot sell guard leaves no sellable lot), so they can only exit via an emergency stop or a manual action.
-
-Unrealized figures are on the LOT basis (summed over the actual lots), not the broker's blended `avg_cost_basis` — so they can never contradict this list's own membership test.
-
-| Symbol | Qty | Lot Cost | Price | Market Value | Unrealized $ | Unrealized % | Lots | Best/Worst Lot Cost |
-|---|---|---|---|---|---|---|---|---|
-| LTRN | 300.0000 | $7.00 | $0.25 | $75.57 | $-2,024.43 | -96.40% | 1 | $7.00 / $7.00 |
-| TQQQ | 0.4232 | $80.62 | $44.98 | $19.04 | $-15.08 | -44.20% | 1 | $80.62 / $80.62 |
-| AMD | 10.0167 | $599.00 | $413.65 | $4,143.41 | $-1,856.59 | -30.94% | 1 | $599.00 / $599.00 |
-| GOOG ⚠ | 15.4110 | $360.29 | $264.47 | $4,075.75 | $-1,476.70 | -26.60% | 8 | $344.59 / $377.51 |
-| NFLX | 0.0830 | $80.80 | $59.40 | $4.93 | $-1.78 | -26.49% | 1 | $80.80 / $80.80 |
-| VRT | 25.7717 | $233.77 | $172.75 | $4,451.94 | $-1,572.81 | -26.11% | 2 | $233.24 / $233.79 |
-| F | 151.9817 | $14.73 | $11.60 | $1,762.47 | $-475.70 | -21.25% | 4 | $14.30 / $14.85 |
-| UNH | 14.8483 | $413.37 | $342.43 | $5,084.41 | $-1,053.43 | -17.16% | 2 | $403.15 / $413.61 |
-| AVGO | 10.1667 | $421.00 | $352.15 | $3,580.14 | $-700.05 | -16.36% | 2 | $377.86 / $423.11 |
-| CVX | 27.0000 | $219.40 | $196.79 | $5,313.33 | $-610.47 | -10.31% | 1 | $219.40 / $219.40 |
-| GE | 6.6016 | $372.24 | $340.89 | $2,250.46 | $-206.95 | -8.42% | 2 | $356.04 / $373.67 |
-| NEE | 52.2424 | $88.00 | $80.67 | $4,214.13 | $-383.12 | -8.33% | 8 | $83.94 / $90.00 |
-| EQIX | 5.6994 | $1,052.75 | $984.58 | $5,611.46 | $-388.56 | -6.48% | 1 | $1,052.75 / $1,052.75 |
-| PLD | 1.0562 | $135.62 | $127.75 | $134.94 | $-8.31 | -5.80% | 2 | $129.03 / $139.86 |
-| SHW | 5.5210 | $362.60 | $342.98 | $1,893.60 | $-108.32 | -5.41% | 1 | $362.60 / $362.60 |
-| GM | 70.7589 | $84.80 | $83.01 | $5,873.70 | $-126.66 | -2.11% | 1 | $84.80 / $84.80 |
-| SO | 63.0000 | $94.08 | $92.74 | $5,842.62 | $-84.42 | -1.42% | 1 | $94.08 / $94.08 |
-
-⚠ = the broker's blended `avg_cost_basis` materially disagrees with the cost of the actual lots, so the two views of this position tell different stories:
-- **GOOG**: `avg_cost_basis` $356.21 vs. lot-weighted $360.29 (price $264.47) — the blended average implies -25.75%, the lots imply -26.60%
 
 ## Deferred Wash-Sale Loss Tracking (v2.84.0, observational)
 - none this cycle
