@@ -1,7 +1,7 @@
-# Trade Decision Logic (v2.93.0)
+# Trade Decision Logic (v2.93.1)
 
 This document details every step of the bot's **sell decision** and **buy decision** as of
-v2.93.0 (v2.93.0 added only the email-only Hedge Advisor; no buy/sell rule changed). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
+v2.93.1 (v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; no buy/sell rule changed). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
 Business Rules Reference specifies — if the three ever disagree, that is a bug to flag, not a
 choice to make silently.
 
