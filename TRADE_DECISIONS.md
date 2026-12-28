@@ -1,7 +1,7 @@
-# Trade Decision Logic (v2.93.1)
+# Trade Decision Logic (v2.94.0)
 
 This document details every step of the bot's **sell decision** and **buy decision** as of
-v2.93.1 (v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; no buy/sell rule changed). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
+v2.94.0 (v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
 Business Rules Reference specifies — if the three ever disagree, that is a bug to flag, not a
 choice to make silently.
 
@@ -157,6 +157,9 @@ order:
      `threshold = final + (max − final) × (1 − min(1, (days_held − ramp) / decay))²`. It drops
      fastest just after the peak and flattens onto the final floor. `profit_threshold_decay_days
      = 0` disables it (held at the cap forever, the v2.78.0 behavior).
+   * **Configured values (v2.94.0):** percent leg 6% → 10% → 6%. The dollar leg's three values are
+     set to $1,000,000, which switches that leg off in practice, so a sale needs the position's
+     blended gain to clear the percent bar.
    * The FIFO figure walks the tax lots **oldest-first** (never the API's default
      newest-first order), skipping unpriced/unselectable lots.
    * The intent: a position that just crossed into profit shouldn't be harvested on a razor-thin
@@ -306,7 +309,7 @@ next-ranked qualifying candidate; cash is never held back for it.**
 * `total_unrealized_losses` = sum over held targets that are underwater of
   `(avg_cost_basis − price) × quantity` (positions in profit don't offset; unresolved basis is
   left out; `blocked` symbols are excluded), measured on the pre-trade snapshot.
-* If it is **more than** `total_unrealized_losses_threshold` ($5,000), **nothing is bought this
+* If it is **more than** `total_unrealized_losses_threshold` ($8,000 since v2.94.0, was $5,000), **nothing is bought this
   cycle** — no top-down fill, no Position Cap Top-Up — whatever the per-asset guards say. Sells
   are unaffected. Unset (`null`) disables it.
 
