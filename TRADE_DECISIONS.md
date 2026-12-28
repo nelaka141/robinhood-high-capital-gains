@@ -1,7 +1,7 @@
-# Trade Decision Logic (v2.93.1)
+# Trade Decision Logic (v2.95.0)
 
 This document details every step of the bot's **sell decision** and **buy decision** as of
-v2.93.1 (v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; no buy/sell rule changed). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
+v2.95.0 (v2.95.0 set the stop loss to 20% and widened the wash-sale buy-guard to every account's actual trades and to net-gain exits with losing lots, for losses over $200 in total; v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
 Business Rules Reference specifies — if the three ever disagree, that is a bug to flag, not a
 choice to make silently.
 
@@ -81,7 +81,7 @@ Sells come from exactly four mechanisms, evaluated in this order. Nothing else e
 * Fires only when **both** legs breach simultaneously:
   * price is ≥ `max_trailing_drawdown_percentage` below `peakPrice`, **and**
   * price is ≥ `max_trailing_drawdown_percentage` below `avg_cost_basis`.
-  * (v2.92.0: `max_trailing_drawdown_percentage` is 50 — down at least 50% from both.)
+  * (v2.95.0: `max_trailing_drawdown_percentage` is 20 — down at least 20% from both; it was 50 from v2.92.0.)
 * Liquidates 100%, overriding target weights and `lock_in_period`.
 * Skipped entirely for `blocked` symbols (S1 is their only sell path) and for a symbol whose
   `target_price_to_sell` floor hasn't been crossed (logged SKIPPED/PENDING).
@@ -124,9 +124,8 @@ order:
    anyway. Fails closed on lot data: every lot must be priced+selectable. If this path declines,
    the journal records *why*, and the loss-lot guard below governs unchanged.
    * **Wash-sale bookkeeping:** this is a net-gain sale, so it does **not** arm
-     `lastLossSalePrice/Date` — the symbol is not blocked from repurchase on the strength of a
-     lot loss that was netted out (operator decision, 2026-09-04). The netted loss is instead
-     recorded observationally (v2.84.0) so Step 7 can journal and later verify the deferral.
+     `lastLossSalePrice/Date`. The netted loss is recorded as `lastNettedLossDollars/Shares/Date`,
+     and since v2.95.0 that date blocks repurchase for `wash_sale_lookback_days` (B2 guard 3).
 4. **Loss-lot sell guard (v2.75.0):** exclude every lot that would not realize a strict gain at
    the current price (`cost_per_share >= price` — loss lots plus exact-breakeven lots), cap the
    sale quantity at the profitable lots' total, and re-floor to a whole share (floor, never round
@@ -157,6 +156,9 @@ order:
      `threshold = final + (max − final) × (1 − min(1, (days_held − ramp) / decay))²`. It drops
      fastest just after the peak and flattens onto the final floor. `profit_threshold_decay_days
      = 0` disables it (held at the cap forever, the v2.78.0 behavior).
+   * **Configured values (v2.94.0):** percent leg 6% → 10% → 6%. The dollar leg's three values are
+     set to $1,000,000, which switches that leg off in practice, so a sale needs the position's
+     blended gain to clear the percent bar.
    * The FIFO figure walks the tax lots **oldest-first** (never the API's default
      newest-first order), skipping unpriced/unselectable lots.
    * The intent: a position that just crossed into profit shouldn't be harvested on a razor-thin
@@ -239,8 +241,8 @@ dollars are reported separately as `Total_Cleanup_Gains_Realized`, not folded in
 * Consequences recorded after fills: profit sales and cleanup sweeps stamp `profitSellPrice/Date`
   (arming the buy-side repurchase guard); liquidations stamp `liquidatedPrice/Date`; loss sales
   stamp `lastLossSalePrice/Date`. **"Realized a loss" is judged on the sale's NET figure, never
-  lot-by-lot (v2.83.0)** — a net-profit full exit that disposes of an underwater lot does not arm
-  the wash-sale guard.
+  lot-by-lot (v2.83.0)** — a net-profit full exit that disposes of an underwater lot does not stamp
+  these fields; its `lastNettedLossDate` blocks rebuys instead (v2.95.0).
 
 **Removed sell mechanisms (v2.74.0):** Momentum Reversal Trim, routine Overweight High-Beta
 trims, harvest sizing (`harvest_needed_dollars`), the `minimum_alpha_leader_sell_profit`
@@ -297,7 +299,13 @@ next-ranked qualifying candidate; cash is never held back for it.**
    sold_asset_repurchase_days`.
 3. **Wash-sale forward buy-guard:** if `(current_date − lastLossSaleDate) ≤
    wash_sale_lookback_days`, block all new buys (flat calendar check; stacks with the
-   guards above).
+   guards above). **v2.95.0:** the same window also applies from `lastNettedLossDate` (a net-gain
+   exit that included losing lots), and `lastLossSaleDate` is brought up to date at the start of
+   every `plan` from the broker's closed trades in **every** account the owner holds. If any
+   account's history is missing, nothing is bought this cycle; sells still run.
+   The block applies only when the symbol's losses in the window, added up across accounts and
+   including a net-gain exit's losing lots, are **more than** `wash_sale_min_loss_dollars` ($200).
+   A loss of unknown size always blocks.
 4. **`target_price_to_buy` ceiling:** while `current_price` is above the configured ceiling,
    block all new buys of that symbol.
 
@@ -306,7 +314,7 @@ next-ranked qualifying candidate; cash is never held back for it.**
 * `total_unrealized_losses` = sum over held targets that are underwater of
   `(avg_cost_basis − price) × quantity` (positions in profit don't offset; unresolved basis is
   left out; `blocked` symbols are excluded), measured on the pre-trade snapshot.
-* If it is **more than** `total_unrealized_losses_threshold` ($5,000), **nothing is bought this
+* If it is **more than** `total_unrealized_losses_threshold` ($8,000 since v2.94.0, was $5,000), **nothing is bought this
   cycle** — no top-down fill, no Position Cap Top-Up — whatever the per-asset guards say. Sells
   are unaffected. Unset (`null`) disables it.
 

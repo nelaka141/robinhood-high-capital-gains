@@ -88,6 +88,13 @@ class SnapshotBroker:
     def get_realized_pnl_ytd(self, account_number: str, year_start: date, as_of: date) -> float:
         return float(self._snap["net_realized_gains_ytd_pretrade"])
 
+    def get_recent_closed_trades(self) -> Dict[str, Optional[List[dict]]]:
+        """Every account in `account_numbers` appears in the result; one with no entry in
+        `recent_closed_trades` maps to None (history not read), never to an empty list."""
+        trades = self._snap.get("recent_closed_trades") or {}
+        accounts = set(self._snap.get("account_numbers") or []) | set(trades)
+        return {account: trades.get(account) for account in accounts}
+
     def place_market_order(self, *args, **kwargs) -> dict:
         raise RuntimeError(
             "SnapshotBroker never places orders — bot/cli.py's plan/finalize commands only "

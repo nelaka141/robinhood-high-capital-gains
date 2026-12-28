@@ -67,6 +67,8 @@ def build_snapshot(cfg_path: Path, out_path: Path) -> dict:
         "daily_lows_highs": daily_lows_highs,
         "tax_lots": tax_lots,
         "net_realized_gains_ytd_pretrade": 8000.0,
+        "account_numbers": ["TEST", "OTHER"],
+        "recent_closed_trades": {"TEST": [], "OTHER": []},
     }
     out_path.write_text(json.dumps(snapshot, indent=2))
     return snapshot

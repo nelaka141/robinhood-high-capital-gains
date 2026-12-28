@@ -67,6 +67,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
     ctx.paid_taxes_by_year = load_paid_taxes_by_year(f"{repo_dir}/tax/paid_taxes_by_year.json")
 
     steps.step1_fetch_state(ctx, broker, repo_dir)
+    steps.arm_wash_guard_from_broker(ctx, broker)  # v2.95.0
     # v2.84.0: follow up on any in-window repurchase recorded on an earlier cycle — needs the
     # broker's tax lots, so it runs here (both the NO TRADES and the normal path) before any
     # state is written; a cleared/kept washVerifyPending rides along in price_state to the save.
@@ -227,8 +228,8 @@ def _update_peak_prices(ctx: RunContext) -> None:
             # Wash-sale buy-guard (Step 2) basis: arms wash_sale_lookback_days regardless of
             # which mechanism realized the loss. Membership is decided on the sale's NET realized
             # figure (see steps._is_loss and the GTP backstop) — a v2.83.0 net-profit full exit
-            # that sells an underwater lot alongside bigger winners is a net gain and is
-            # deliberately NOT stamped here (operator decision, 2026-09-04).
+            # that sells an underwater lot alongside bigger winners is a net gain and is NOT
+            # stamped here; since v2.95.0 its lastNettedLossDate blocks buys instead (Step 2).
             st.lastLossSalePrice, st.lastLossSaleDate = price, today
 
 
