@@ -27,6 +27,10 @@ class AssetPriceState:
     lastLossSaleDate: Optional[str] = None     # loss (any mechanism) — basis for the wash-sale
                                                 # buy-guard (Step 2): blocks repurchase for
                                                 # wash_sale_lookback_days after ANY loss sale
+    # v2.96.0 — highest price seen at any run since this position was opened (peakPrice can't serve:
+    # it keeps rising while the symbol isn't held). Basis of the trailing sale; None when not held.
+    holdHighPrice: Optional[float] = None
+    holdHighDate: Optional[str] = None
     # v2.84.0 — Deferred Wash-Sale Loss Tracking (Step 7, observational only). Stamped by a
     # net-profit full exit (Step 4, v2.83.0) that disposed of an underwater lot inside a net-gain
     # sale: the size of that lot's loss, its share count, and the exit date. Read by Step 7 when

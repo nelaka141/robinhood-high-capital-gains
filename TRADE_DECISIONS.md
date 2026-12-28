@@ -1,7 +1,7 @@
-# Trade Decision Logic (v2.95.0)
+# Trade Decision Logic (v2.96.0)
 
 This document details every step of the bot's **sell decision** and **buy decision** as of
-v2.95.0 (v2.95.0 set the stop loss to 20% and widened the wash-sale buy-guard to every account's actual trades and to net-gain exits with losing lots, for losses over $200 in total; v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
+v2.96.0 (v2.96.0 replaced the fixed profit target with a trailing sale; v2.95.0 set the stop loss to 20% and widened the wash-sale buy-guard to every account's actual trades and to net-gain exits with losing lots, for losses over $200 in total; v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
 Business Rules Reference specifies — if the three ever disagree, that is a bug to flag, not a
 choice to make silently.
 
@@ -116,7 +116,7 @@ order:
 3. **Net-profit full exit (v2.83.0) — evaluated FIRST, ahead of the loss-lot guard below.** For
    a **mixed** position (at least one priced lot underwater AND at least one in profit), walk
    **every** lot for the **entire** position — no loss-lot exclusion — and if the NET FIFO figure
-   is `> 0`, clears the OR-gate at step 5's dynamic thresholds, clears
+   is `> 0`, clears step 5's profit gate, clears
    `min_raw_gain_percent_to_sell`, and the whole position's market value clears
    `min_value_of_trade`, then sell **100% of the position** (`profit_sell_percentage` ignored,
    fractional remainder included) as an **ordinary order**. The underwater lot's loss is netted
@@ -138,7 +138,18 @@ order:
      sale, so one that cleared the floor beforehand may fall under it afterwards, and is then
      skipped (logged, naming how much was held back) rather than placed under-sized;
    * if *every* sellable lot is at or above the current price, skip entirely.
-5. **Profitability gates (OR, not AND — either alone is enough), against DYNAMIC thresholds
+5. **Profit gate — trailing sale (v2.96.0, on: `trailing_sale_drop_percent` 3).** Sell when all
+   three hold, measured on the highest price seen at any run since the holding was opened
+   (`holdHighPrice`, this run's quote included):
+   * that high reached `trailing_sale_trigger_percent` (6%) above `avg_cost_basis`;
+   * the price is now at least 3% below the high;
+   * the price is still above `avg_cost_basis`.
+
+   A buy from zero shares starts the high at the purchase price, adding to a holding does not reset
+   it, and any sale clears it. The thresholds below are used only when
+   `trailing_sale_drop_percent` is `null`.
+
+   **Fixed thresholds, off while the trailing sale is on (OR, not AND — either alone is enough), against DYNAMIC thresholds
    (v2.78.0):** neither leg is a flat bar. Each ramps *parabolically* and independently from its
    own day-0 floor to its own cap —
    `threshold(days_held) = base + (max − base) × min(1, days_held / profit_threshold_ramp_days)²`
