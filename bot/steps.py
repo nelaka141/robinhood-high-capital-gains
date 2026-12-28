@@ -187,7 +187,9 @@ def arm_wash_guard_from_broker(ctx: RunContext, broker: BrokerClient) -> None:
     that filled at a loss, a sale the owner placed by hand, a sale from a run that died before
     `finalize`, and any sale in another account (the IRS rule spans all of them). For every target
     symbol this moves lastLossSaleDate/Price forward to its most recent loss trade; it never moves
-    them back. A trade with no realized figure yet counts as a loss.
+    them back. A trade with no realized figure yet counts as a loss of unknown size. Each loss is
+    also kept in ctx.recent_loss_sales, so Step 2 can weigh the total against
+    wash_sale_min_loss_dollars.
 
     Fails closed: if the traded account's history, or any listed account's, was not read, no buy
     is placed this cycle. Sells, emergency stops included, are never affected."""
@@ -209,11 +211,51 @@ def arm_wash_guard_from_broker(ctx: RunContext, broker: BrokerClient) -> None:
             if sym not in ctx.config.targets or (gain not in (None, "") and float(gain) >= 0):
                 continue
             sold = _trade_date_et(trade["timestamp"])
+            loss = None if gain in (None, "") else -float(gain)
+            ctx.recent_loss_sales.setdefault(sym, []).append((sold, loss))
             st = ctx.price_state.setdefault(sym, AssetPriceState())
             known = _parse_date(st.lastLossSaleDate)
             if known is None or sold > known:
                 st.lastLossSaleDate = sold.isoformat()
                 st.lastLossSalePrice = round(float(trade["price"]), 4)
+
+
+def _wash_sale_block_reason(ctx: RunContext, sym: str, st: AssetPriceState) -> Optional[str]:
+    """Why the wash-sale guard blocks new buys of `sym` this cycle, or None if it doesn't.
+
+    v2.95.0: adds up every loss inside the last `wash_sale_lookback_days` — loss sales in any
+    account (ctx.recent_loss_sales) plus the losing lots of a net-gain exit (lastNettedLoss*) — and
+    blocks only when the total is more than `wash_sale_min_loss_dollars`. Losses are added up so
+    several small ones can't slip under the bar one at a time. Each one leaves the total when its
+    own window ends. A loss whose size isn't known always blocks. Date-only otherwise: the IRS rule
+    is a flat calendar window, not a momentum/price test."""
+    meta = ctx.config.meta
+
+    def in_window(d: Optional[date]) -> bool:
+        return d is not None and (ctx.current_date - d).days <= meta.wash_sale_lookback_days
+
+    history = ctx.recent_loss_sales.get(sym, [])
+    losses = [(d, loss) for d, loss in history if in_window(d)]
+    stamped = _parse_date(st.lastLossSaleDate)
+    if in_window(stamped) and not any(d >= stamped for d, _ in history):
+        losses.append((stamped, None))  # recorded by `finalize`, not in the broker's history
+    netted = _parse_date(st.lastNettedLossDate)
+    if in_window(netted):
+        losses.append((netted, st.lastNettedLossDollars))
+    if not losses:
+        return None
+
+    total = sum(loss for _, loss in losses if loss is not None)
+    size_unknown = any(loss is None for _, loss in losses)
+    if not size_unknown and total <= meta.wash_sale_min_loss_dollars:
+        return None
+    latest = max(d for d, _ in losses)
+    amount = f"${total:,.2f}" + (" plus a loss of unknown size" if size_unknown else "")
+    return (
+        f"Wash-sale buy-guard: {amount} of losses in the last {meta.wash_sale_lookback_days}d "
+        f"(latest {latest.isoformat()}, {(ctx.current_date - latest).days}d ago) — over the "
+        f"${meta.wash_sale_min_loss_dollars:,.2f} minimum, so no new buys"
+    )
 
 
 # ============================================================================================
@@ -536,39 +578,14 @@ def step2_guardrails(ctx: RunContext, broker: BrokerClient) -> None:
                 # buy-timing pattern stays fully in play for everything except new buys.
                 ctx.excluded_symbols[sym] = reason
 
-        # Wash-sale buy-guard: blocks a NEW BUY of this symbol for wash_sale_lookback_days after
-        # ANY sell that realized a loss (Drawdown Audit or blocked+forceSell liquidation — see
-        # ctx.loss_sale_symbols in Step 1) — independent of, and can stack with, the buy-timing
-        # guard above (a symbol could carry both an old profitSellDate and a newer
-        # lastLossSaleDate). Deliberately date-only (no price-change/recovery condition, unlike
-        # the buy-timing guard) — the IRS wash-sale rule is a flat calendar window, not a
-        # momentum/price test. Does NOT block the emergency stop itself from firing (the Drawdown
-        # Audit stays unconditional, CLAUDE.md Step 1) — it only blocks the REPURCHASE afterward,
-        # which is where the actual wash-sale risk lives for an active trading bot.
-        if st.lastLossSaleDate:
-            sell_date = _parse_date(st.lastLossSaleDate)
-            days_since = (ctx.current_date - sell_date).days if sell_date else 0
-            if days_since <= cfg.meta.wash_sale_lookback_days:
-                reason = (
-                    f"Wash-sale buy-guard: sold at a loss {st.lastLossSaleDate} @ {st.lastLossSalePrice} — "
-                    f"blocked until {cfg.meta.wash_sale_lookback_days}d have passed "
-                    f"({days_since}d so far)"
-                )
-                ctx.buy_guarded_symbols.setdefault(sym, []).append(reason)
-
-        # v2.95.0: a net-profit full exit (Step 4) sold at least one lot at a loss inside a
-        # net-gain sale. Buying back inside the window would defer that lot's loss, so it blocks
-        # new buys for the same window (reverses the 2026-09-04 decision to allow them).
-        if st.lastNettedLossDate:
-            exit_date = _parse_date(st.lastNettedLossDate)
-            days_since = (ctx.current_date - exit_date).days if exit_date else 0
-            if days_since <= cfg.meta.wash_sale_lookback_days:
-                reason = (
-                    f"Wash-sale buy-guard: the net-gain exit on {st.lastNettedLossDate} included "
-                    f"lots sold at a loss (${st.lastNettedLossDollars or 0.0:,.2f}) — blocked until "
-                    f"{cfg.meta.wash_sale_lookback_days}d have passed ({days_since}d so far)"
-                )
-                ctx.buy_guarded_symbols.setdefault(sym, []).append(reason)
+        # Wash-sale buy-guard: blocks a NEW BUY of this symbol while its recent losses are large
+        # enough to matter (see _wash_sale_block_reason). Independent of, and can stack with, the
+        # buy-timing guard above. Does NOT block the emergency stop itself from firing (the
+        # Drawdown Audit stays unconditional, CLAUDE.md Step 1) — it only blocks the REPURCHASE
+        # afterward, which is where the actual wash-sale risk lives for an active trading bot.
+        wash_reason = _wash_sale_block_reason(ctx, sym, st)
+        if wash_reason:
+            ctx.buy_guarded_symbols.setdefault(sym, []).append(wash_reason)
 
         # Buy price target gate (target_price_to_buy): blocks a NEW BUY of this symbol — an
         # Underweight allocation or a profit-sell repurchase alike ("by any means") — while

@@ -43,6 +43,7 @@
     "min_momentum_score_to_fill_underweight": -5.0,
     "max_sector_percentage": 40.0,
     "wash_sale_lookback_days": 30,
+    "wash_sale_min_loss_dollars": 200.0,
     "dormant_asset_days": 5,
     "cleanup_dust_threshold_dollars": 200.0,
     "default_max_position_value": 6000.0,

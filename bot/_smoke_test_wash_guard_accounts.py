@@ -4,6 +4,7 @@
    arms lastLossSaleDate/Price — no planned liquidation needed. Never moves the date back.
 2. Fail closed: an account whose history is missing stops every buy, but not the emergency stop.
 3. A net-gain exit that included losing lots (lastNettedLossDate) blocks rebuys for the window.
+4. wash_sale_min_loss_dollars: only losses adding up to more than it block; unknown sizes always do.
 
 Run: PYTHONPATH=. python3 bot/_smoke_test_wash_guard_accounts.py
 """
@@ -23,9 +24,9 @@ from bot.state import AssetPriceState
 TODAY = date(2026, 12, 28)
 
 
-def _ctx(state: AssetPriceState | None = None) -> RunContext:
+def _ctx(state: AssetPriceState | None = None, min_loss: float = 0.0) -> RunContext:
     cfg = PortfolioConfig(
-        meta=_meta(max_trailing_drawdown_percentage=20),
+        meta=_meta(max_trailing_drawdown_percentage=20, wash_sale_min_loss_dollars=min_loss),
         targets={"SYM": AssetTarget("SYM", weight=1.0)}, force_sell={}, blocked=[],
     )
     ctx = RunContext(current_date=TODAY, config=cfg, account_number="BOT1111")
@@ -125,6 +126,39 @@ def test_net_gain_exit_with_losing_lots_blocks_rebuys() -> None:
     print("[wash-netted-exit] rebuy blocked through day 30, allowed from day 31 — OK")
 
 
+def _guarded_at_200(bot=(), other=(), state=None) -> list:
+    ctx = _ctx(state, min_loss=200.0)
+    steps.arm_wash_guard_from_broker(ctx, _snap({"BOT1111": list(bot), "IND2222": list(other)}))
+    return _guarded(ctx)
+
+
+def test_minimum_loss() -> None:
+    assert not _guarded_at_200([_trade("-28.19")])
+    assert not _guarded_at_200([_trade("-200")])
+    assert _guarded_at_200([_trade("-200.01")])
+    assert _guarded_at_200([_trade("-120")], [_trade("-90")]), "small losses add up across accounts"
+    # A gain on the same symbol does not offset the loss: the IRS tests each loss sale by itself.
+    assert _guarded_at_200([_trade("-250"), _trade("900")])
+    # A big loss leaves the total when its own window ends, even with a newer small one.
+    old_big = _trade("-900", timestamp="2026-11-27T15:00:00Z")
+    assert not _guarded_at_200([old_big, _trade("-5")])
+    print("[wash-min-loss] $200 or less in total: buys allowed; over $200: blocked — OK")
+
+
+def test_minimum_loss_with_netted_exit_and_unknown_sizes() -> None:
+    def netted(dollars):
+        return AssetPriceState(lastNettedLossDate="2026-12-15", lastNettedLossDollars=dollars)
+
+    assert not _guarded_at_200(state=netted(150.0))
+    assert _guarded_at_200(state=netted(250.0))
+    assert _guarded_at_200([_trade("-60")], state=netted(150.0))
+    assert _guarded_at_200(state=netted(None))
+    assert _guarded_at_200([_trade(None)])
+    stamped = AssetPriceState(lastLossSaleDate="2026-12-15", lastLossSalePrice=80.0)
+    assert _guarded_at_200(state=stamped), "stamp the broker history doesn't show -> size unknown"
+    print("[wash-min-loss-edge] netted exits count toward the total; unknown sizes block — OK")
+
+
 def main() -> None:
     test_loss_in_either_account_blocks_buys()
     test_gains_old_losses_and_other_symbols_do_not_block()
@@ -132,6 +166,8 @@ def main() -> None:
     test_trade_date_is_eastern()
     test_missing_history_halts_buys_not_the_stop()
     test_net_gain_exit_with_losing_lots_blocks_rebuys()
+    test_minimum_loss()
+    test_minimum_loss_with_netted_exit_and_unknown_sizes()
     print("\nSMOKE TEST (wash-sale guard across accounts) PASSED")
 
 

@@ -146,6 +146,11 @@ class PortfolioMetadata:
     # least this percentage. Emergency liquidations are never re-checked.
     requote_min_margin_percent: float = 0.25
 
+    # v2.95.0 — the wash-sale buy-guard blocks a symbol only when its losses inside
+    # wash_sale_lookback_days, added up across every account, are MORE than this many dollars.
+    # 0 (the default) blocks after any loss. A loss of unknown size always blocks.
+    wash_sale_min_loss_dollars: float = 0.0
+
     # v2.92.0 — portfolio-wide unrealized-loss buy halt. When the summed dollar loss of every
     # held target position currently underwater ((avg_cost_basis - price) * quantity, positions
     # in profit do NOT offset it) is MORE than this figure, Step 3 plans no buys at all this

@@ -1,7 +1,7 @@
 # Trade Decision Logic (v2.95.0)
 
 This document details every step of the bot's **sell decision** and **buy decision** as of
-v2.95.0 (v2.95.0 set the stop loss to 20% and widened the wash-sale buy-guard to every account's actual trades and to net-gain exits with losing lots; v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
+v2.95.0 (v2.95.0 set the stop loss to 20% and widened the wash-sale buy-guard to every account's actual trades and to net-gain exits with losing lots, for losses over $200 in total; v2.94.0 changed configured values only: a 6%→10%→6% percent-only profit gate and an $8,000 unrealized-loss buy halt; v2.93.1 clarified only how the email is sent and when the Hedge Advisor may report itself unavailable; v2.93.0 added only the email-only Hedge Advisor; neither changed a buy/sell rule). The rules below are exactly what `bot/steps.py` implements and what `CLAUDE.md`'s
 Business Rules Reference specifies — if the three ever disagree, that is a bug to flag, not a
 choice to make silently.
 
@@ -303,6 +303,9 @@ next-ranked qualifying candidate; cash is never held back for it.**
    exit that included losing lots), and `lastLossSaleDate` is brought up to date at the start of
    every `plan` from the broker's closed trades in **every** account the owner holds. If any
    account's history is missing, nothing is bought this cycle; sells still run.
+   The block applies only when the symbol's losses in the window, added up across accounts and
+   including a net-gain exit's losing lots, are **more than** `wash_sale_min_loss_dollars` ($200).
+   A loss of unknown size always blocks.
 4. **`target_price_to_buy` ceiling:** while `current_price` is above the configured ceiling,
    block all new buys of that symbol.
 
