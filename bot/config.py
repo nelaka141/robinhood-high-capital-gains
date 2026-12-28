@@ -146,6 +146,14 @@ class PortfolioMetadata:
     # least this percentage. Emergency liquidations are never re-checked.
     requote_min_margin_percent: float = 0.25
 
+    # v2.96.0 — trailing sale. With trailing_sale_drop_percent set, GET THE PROFITS no longer sells
+    # at a fixed gain (the dynamic percent/dollar thresholds above are not consulted): a position
+    # becomes ready to sell once its highest price while held is trailing_sale_trigger_percent
+    # above avg_cost_basis, and sells once the price is trailing_sale_drop_percent below that high
+    # and still above cost. None (the default) turns it off and keeps the thresholds.
+    trailing_sale_trigger_percent: float = 6.0
+    trailing_sale_drop_percent: Optional[float] = None
+
     # v2.95.0 — the wash-sale buy-guard blocks a symbol only when its losses inside
     # wash_sale_lookback_days, added up across every account, are MORE than this many dollars.
     # 0 (the default) blocks after any loss. A loss of unknown size always blocks.

@@ -97,6 +97,36 @@ def _render_unrealized_loss_guard(ctx: RunContext) -> List[str]:
     ]
 
 
+def _render_trailing_sale_section(ctx: RunContext) -> List[str]:
+    """v2.96.0 — where every held position stands against the trailing sale, on this cycle's
+    pre-trade positions. Reads levels only; the sell decision is made in Step 4."""
+    # Imported here: steps imports nothing from journal, but journal stays importable on its own.
+    from .steps import trailing_sale_levels
+    meta = ctx.config.meta
+    if meta.trailing_sale_drop_percent is None:
+        return []
+    lines = [
+        "",
+        f"## Trailing Sale (ready at +{meta.trailing_sale_trigger_percent:g}%, sells "
+        f"{meta.trailing_sale_drop_percent:g}% below the high)",
+    ]
+    rows = []
+    for sym, pos in sorted(ctx.positions.items()):
+        if (sym not in ctx.config.targets or sym in ctx.config.blocked or pos.quantity <= 0
+                or not pos.avg_cost_basis):
+            continue
+        price = ctx.quotes[sym].last_trade_price
+        high, arm, sell_at = trailing_sale_levels(ctx, sym)
+        gain = (price - pos.avg_cost_basis) / pos.avg_cost_basis * 100
+        status = f"ready, sells at or below ${sell_at:,.2f}" if high >= arm else f"waiting for ${arm:,.2f}"
+        rows.append(f"| {sym} | ${pos.avg_cost_basis:,.2f} | ${price:,.2f} | {gain:+.2f}% | ${high:,.2f} | {status} |")
+    if not rows:
+        return lines + ["- no positions held"]
+    return lines + [
+        "| Symbol | Avg cost | Price | Gain | High while held | Status |", "|---|---|---|---|---|---|", *rows,
+    ]
+
+
 def render_no_trades_entry(ctx: RunContext) -> str:
     ts = ctx.current_date.isoformat()
     lines = [
@@ -115,6 +145,7 @@ def render_no_trades_entry(ctx: RunContext) -> str:
     ]
     for sym, dr in sorted(ctx.drift_results.items()):
         lines.append(f"| {sym} | {dr.drift:.3f} | {dr.asset_drift_tolerance:.3f} |")
+    lines += _render_trailing_sale_section(ctx)
     lines += _render_dormant_assets_section(ctx)
     lines += _render_loss_only_assets_section(ctx)
     lines += _render_deferred_loss_section(ctx)
@@ -229,6 +260,7 @@ def render_entry(ctx: RunContext) -> str:
     for s in ctx.skipped:
         lines.append(f"| {s.symbol} | {s.reason} | {s.would_be_action} |")
 
+    lines += _render_trailing_sale_section(ctx)
     lines += _render_dormant_assets_section(ctx)
     lines += _render_loss_only_assets_section(ctx)
     lines += _render_deferred_loss_section(ctx)

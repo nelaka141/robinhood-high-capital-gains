@@ -77,6 +77,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
         # NO TRADES cycle — CLAUDE.md Step 1's early exit. Still update peak prices + the tax
         # file (Step 6 says "do this every cycle, including NO TRADES cycles") and log.
         _update_peak_prices(ctx)
+        steps.update_hold_highs(ctx)
         save_price_state(ctx.price_state, f"{repo_dir}/peak/prices.json")
         ctx.tax_by_year[str(ctx.current_date.year)] = max(0.0, ctx.net_realized_gains_ytd_pretrade)
         save_tax_by_year(ctx.tax_by_year, f"{repo_dir}/tax/realized_gains_by_year.json")
@@ -188,6 +189,7 @@ def cmd_finalize(args: argparse.Namespace) -> None:
 
     _update_peak_prices(ctx)
     _update_profit_sell_and_purchase_dates(ctx)
+    steps.update_hold_highs(ctx)
     save_price_state(ctx.price_state, f"{repo_dir}/peak/prices.json")
     ctx.tax_by_year[str(ctx.current_date.year)] = max(0.0, ctx.net_realized_gains_ytd_effective or 0.0)
     save_tax_by_year(ctx.tax_by_year, f"{repo_dir}/tax/realized_gains_by_year.json")

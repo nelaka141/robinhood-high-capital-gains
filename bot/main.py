@@ -143,6 +143,7 @@ def _finalize_step7(ctx: RunContext, repo_dir: str, dry_run: bool) -> None:
     # check, BEFORE the state stamping below overwrites lastNettedLoss* with this cycle's exits.
     ctx.deferred_loss_notes += steps.note_wash_window_repurchases(ctx)
     _update_price_state(ctx)
+    steps.update_hold_highs(ctx)
     save_price_state(ctx.price_state, f"{repo_dir}/peak/prices.json")
 
     ctx.tax_by_year[str(ctx.current_date.year)] = max(

@@ -143,6 +143,53 @@ def _profit_thresholds(meta, days_held: float) -> tuple[float, float]:
     return pct, dollars
 
 
+def trailing_sale_levels(ctx: RunContext, sym: str) -> tuple[float, float, float]:
+    """(high, arm_price, sell_price) of a held symbol's trailing sale: its highest price while held
+    (this cycle's quote included), the price that high must reach to arm the sale, and the price
+    at or below which an armed position sells. Needs a resolved avg_cost_basis."""
+    meta = ctx.config.meta
+    price = ctx.quotes[sym].last_trade_price
+    st = ctx.price_state.get(sym, AssetPriceState())
+    high = max(st.holdHighPrice or price, price)
+    arm = ctx.positions[sym].avg_cost_basis * (1 + meta.trailing_sale_trigger_percent / 100)
+    return high, arm, high * (1 - meta.trailing_sale_drop_percent / 100)
+
+
+def _trailing_sale_gate(ctx: RunContext, sym: str) -> Optional[tuple[bool, str]]:
+    """v2.96.0 — whether the trailing sale fires for a held symbol, and why, in words. None when
+    trailing_sale_drop_percent is unset, in which case the dynamic thresholds decide instead."""
+    if ctx.config.meta.trailing_sale_drop_percent is None:
+        return None
+    high, arm, sell_at = trailing_sale_levels(ctx, sym)
+    price = ctx.quotes[sym].last_trade_price
+    fires = high >= arm and price <= sell_at and price > ctx.positions[sym].avg_cost_basis
+    return fires, (
+        f"trailing sale: high while held ${high:,.2f} (arms at ${arm:,.2f}), "
+        f"sells at or below ${sell_at:,.2f}, price ${price:,.2f}"
+    )
+
+
+def update_hold_highs(ctx: RunContext) -> None:
+    """Maintains holdHighPrice/holdHighDate for every target once this cycle's trades are known:
+    raised while held, restarted at the purchase price on a buy from zero shares, and cleared when
+    nothing is held or after any sale (shares left by a partial sale start a fresh high)."""
+    today = ctx.current_date.isoformat()
+    bought = {t.symbol for t in ctx.buys}
+    sold = _selling_symbols(ctx)
+    for sym in ctx.config.targets:
+        st = ctx.price_state.setdefault(sym, AssetPriceState())
+        price = ctx.quotes[sym].last_trade_price
+        pos = ctx.positions.get(sym)
+        held = pos is not None and pos.quantity > 0
+        if held and sym not in sold:
+            if st.holdHighPrice is None or price > st.holdHighPrice:
+                st.holdHighPrice, st.holdHighDate = price, today
+        elif not held and sym in bought:
+            st.holdHighPrice, st.holdHighDate = price, today
+        else:
+            st.holdHighPrice, st.holdHighDate = None, None
+
+
 def _compute_tax_reserve(
     prior_years_base: float, current_year_gains: float, percent: float, total_paid_taxes: float
 ) -> float:
@@ -914,6 +961,7 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
         st = ctx.price_state.get(sym, AssetPriceState())
         price = ctx.quotes[sym].last_trade_price
         raw_gain_pct = (price - pos.avg_cost_basis) / pos.avg_cost_basis * 100
+        trailing = _trailing_sale_gate(ctx, sym)  # v2.96.0; None -> dynamic thresholds decide
         min_trade_value = cfg.meta.min_value_of_trade
         whole_shares_held = math.floor(pos.quantity + 1e-9)
 
@@ -1101,9 +1149,16 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
             profitable_dollars = net.realized_profit_dollars - underwater_dollars
             net_days_held = _weighted_avg_lot_age_days(net.lots_consumed, lots, ctx.current_date)
             net_pct_threshold, net_dollar_threshold = _profit_thresholds(cfg.meta, net_days_held)
-            net_gate_passes = net.fully_covered and (
-                raw_gain_pct > net_pct_threshold or net.realized_profit_dollars > net_dollar_threshold
-            )
+            if trailing is not None:
+                net_gate_passes, net_gate_text = net.fully_covered and trailing[0], trailing[1]
+            else:
+                net_gate_passes = net.fully_covered and (
+                    raw_gain_pct > net_pct_threshold or net.realized_profit_dollars > net_dollar_threshold
+                )
+                net_gate_text = (
+                    f"dynamic thresholds {net_pct_threshold:.2f}% / ${net_dollar_threshold:.2f} "
+                    f"at {net_days_held:.1f}d weighted lot age"
+                )
             full_value = full_qty * price
 
             if not net.fully_covered:
@@ -1119,9 +1174,8 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
             elif not net_gate_passes:
                 net_exit_note = (
                     f" (net-profit full exit declined: net FIFO ${net.realized_profit_dollars:.2f} / "
-                    f"{raw_gain_pct:+.2f}% doesn't clear the dynamic thresholds "
-                    f"{net_pct_threshold:.2f}% / ${net_dollar_threshold:.2f} at {net_days_held:.1f}d "
-                    f"weighted lot age — profitable lots only)"
+                    f"{raw_gain_pct:+.2f}% doesn't clear the {net_gate_text} "
+                    f"— profitable lots only)"
                 )
             elif raw_gain_pct <= cfg.meta.min_raw_gain_percent_to_sell:
                 net_exit_note = (
@@ -1155,8 +1209,7 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
                 reason = (
                     f"GET THE PROFITS — net-profit FULL EXIT (v2.83.0): {raw_gain_pct:+.2f}%, "
                     f"net FIFO ${net.realized_profit_dollars:.2f} across ALL {full_qty:.4f} share(s) "
-                    f"(dynamic thresholds {net_pct_threshold:.2f}% / ${net_dollar_threshold:.2f} "
-                    f"at {net_days_held:.1f}d weighted lot age) — includes {underwater_qty:.4f} "
+                    f"({net_gate_text}) — includes {underwater_qty:.4f} "
                     f"underwater share(s) carrying ${underwater_dollars:.2f} of lot loss, netted "
                     f"against ${profitable_dollars:.2f} from the profitable lots; ordinary order, "
                     f"Robinhood default (FIFO) lot matching; wash-sale buy-guard NOT armed "
@@ -1249,7 +1302,15 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
             dynamic_percent_threshold, dynamic_dollar_threshold = _profit_thresholds(cfg.meta, weighted_days_held)
             percent_gate_passes = raw_gain_pct > dynamic_percent_threshold
             dollar_gate_passes = fifo.fully_covered and fifo.realized_profit_dollars > dynamic_dollar_threshold
-            if percent_gate_passes or dollar_gate_passes:
+            if trailing is not None:
+                gate_passes, gate_text = trailing
+            else:
+                gate_passes = percent_gate_passes or dollar_gate_passes
+                gate_text = (
+                    f"dynamic thresholds {dynamic_percent_threshold:.2f}% / ${dynamic_dollar_threshold:.2f} "
+                    f"at {weighted_days_held:.1f}d weighted profitable-lot age"
+                )
+            if gate_passes:
                 # v2.66.0: percent_gate_passes is based on avg_cost_basis (a whole-position
                 # blended average) and can pass even when the FIFO-matched lots actually being
                 # sold realize a loss — this happens whenever the position was built at
@@ -1301,8 +1362,7 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
                 else:
                     reason = (
                         f"GET THE PROFITS: {raw_gain_pct:+.2f}%, FIFO ${fifo.realized_profit_dollars:.2f} "
-                        f"(dynamic thresholds {dynamic_percent_threshold:.2f}% / ${dynamic_dollar_threshold:.2f} "
-                        f"at {weighted_days_held:.1f}d weighted profitable-lot age)"
+                        f"({gate_text})"
                     )
                     if loss_excluded_qty > 0:
                         reason += (f" (loss-lot sell guard: {loss_excluded_qty:.4f} share(s) held back — "
