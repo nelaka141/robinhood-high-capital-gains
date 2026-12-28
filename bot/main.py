@@ -52,6 +52,7 @@ def run_cycle(account_number: str, repo_dir: str, broker: BrokerClient, dry_run:
 
     # ---- Step 1 ----
     steps.step1_fetch_state(ctx, broker, repo_dir)
+    steps.arm_wash_guard_from_broker(ctx, broker)  # v2.95.0
     # v2.84.0: follow up on any in-window repurchase recorded on an earlier cycle (see cli.py).
     ctx.deferred_loss_notes = steps.verify_deferred_losses(ctx, broker)
 

@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import math
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional
+from zoneinfo import ZoneInfo
 
 from .broker import BrokerClient
 from .cost_basis import resolve_avg_cost_basis
@@ -44,6 +45,14 @@ _PRICE_CHANGE_LOOKBACK_DAYS = 95
 # asset (see _leg_scale_factors) — independent of _PRICE_CHANGE_LOOKBACK_DAYS above, which is
 # just how much history is fetched; this is how much of it the volatility estimate looks at.
 _LEG_VOLATILITY_LOOKBACK_DAYS = 20
+
+
+def _trade_date_et(timestamp: str) -> date:
+    """US/Eastern calendar date of a broker trade timestamp (UTC when it carries no offset)."""
+    ts = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return ts.astimezone(ZoneInfo("America/New_York")).date()
 
 
 def _parse_date(s: Optional[str]) -> Optional[date]:
@@ -164,6 +173,47 @@ def _sell_price_target_blocked(ctx: RunContext, sym: str, price: float, mechanis
         mechanism,
     ))
     return True
+
+
+# ============================================================================================
+# Wash-sale guard input — the broker's own record of loss sales, across every account
+# ============================================================================================
+
+def arm_wash_guard_from_broker(ctx: RunContext, broker: BrokerClient) -> None:
+    """v2.95.0 — arms the Step 2 wash-sale buy-guard from trades that actually filled, in EVERY
+    account the owner holds. Run right after step1_fetch_state, before any state is written.
+
+    The stamps `finalize` writes come from planned prices, so on their own they miss a profit sale
+    that filled at a loss, a sale the owner placed by hand, a sale from a run that died before
+    `finalize`, and any sale in another account (the IRS rule spans all of them). For every target
+    symbol this moves lastLossSaleDate/Price forward to its most recent loss trade; it never moves
+    them back. A trade with no realized figure yet counts as a loss.
+
+    Fails closed: if the traded account's history, or any listed account's, was not read, no buy
+    is placed this cycle. Sells, emergency stops included, are never affected."""
+    trades_by_account = broker.get_recent_closed_trades()
+    unread = sorted(a for a, trades in trades_by_account.items() if trades is None)
+    if ctx.account_number not in trades_by_account:
+        unread.append(ctx.account_number)
+    if unread:
+        ctx.wash_history_buy_halt = (
+            "closed-trade history missing for account(s) "
+            + ", ".join(f"…{a[-4:]}" for a in unread)
+            + " — the wash-sale guard cannot rule out a recent loss sale, so no buys this cycle"
+        )
+
+    for trades in trades_by_account.values():
+        for trade in trades or []:
+            sym = trade["symbol"]
+            gain = trade.get("realized_gain")
+            if sym not in ctx.config.targets or (gain not in (None, "") and float(gain) >= 0):
+                continue
+            sold = _trade_date_et(trade["timestamp"])
+            st = ctx.price_state.setdefault(sym, AssetPriceState())
+            known = _parse_date(st.lastLossSaleDate)
+            if known is None or sold > known:
+                st.lastLossSaleDate = sold.isoformat()
+                st.lastLossSalePrice = round(float(trade["price"]), 4)
 
 
 # ============================================================================================
@@ -506,6 +556,20 @@ def step2_guardrails(ctx: RunContext, broker: BrokerClient) -> None:
                 )
                 ctx.buy_guarded_symbols.setdefault(sym, []).append(reason)
 
+        # v2.95.0: a net-profit full exit (Step 4) sold at least one lot at a loss inside a
+        # net-gain sale. Buying back inside the window would defer that lot's loss, so it blocks
+        # new buys for the same window (reverses the 2026-09-04 decision to allow them).
+        if st.lastNettedLossDate:
+            exit_date = _parse_date(st.lastNettedLossDate)
+            days_since = (ctx.current_date - exit_date).days if exit_date else 0
+            if days_since <= cfg.meta.wash_sale_lookback_days:
+                reason = (
+                    f"Wash-sale buy-guard: the net-gain exit on {st.lastNettedLossDate} included "
+                    f"lots sold at a loss (${st.lastNettedLossDollars or 0.0:,.2f}) — blocked until "
+                    f"{cfg.meta.wash_sale_lookback_days}d have passed ({days_since}d so far)"
+                )
+                ctx.buy_guarded_symbols.setdefault(sym, []).append(reason)
+
         # Buy price target gate (target_price_to_buy): blocks a NEW BUY of this symbol — an
         # Underweight allocation or a profit-sell repurchase alike ("by any means") — while
         # `price` is still above the configured ceiling.
@@ -588,6 +652,12 @@ def step3_underweight_buys(ctx: RunContext, broker: BrokerClient) -> Dict[str, f
             f"total_unrealized_losses_threshold ${threshold:,.2f} — no buys this cycle"
         )
         ctx.skipped.append(SkippedTrade("ALL", ctx.unrealized_loss_buy_halt, "any buy"))
+        return {}
+
+    # v2.95.0 — same placement and effect: without every account's closed-trade history the
+    # wash-sale guard can't be trusted, so buy nothing.
+    if ctx.wash_history_buy_halt:
+        ctx.skipped.append(SkippedTrade("ALL", ctx.wash_history_buy_halt, "any buy"))
         return {}
 
     if not ctx.momentum_scores:
@@ -991,8 +1061,8 @@ def step4_profit_taking(ctx: RunContext, broker: BrokerClient) -> None:
         # Wash-sale bookkeeping (see cli._update_peak_prices): the wash-sale forward buy-guard is
         # armed off a sale's NET realized figure, never per lot — a net-profit full exit is a gain,
         # so it deliberately does NOT append to ctx.loss_sale_symbols even though one of the lots
-        # it disposes of is individually underwater. Operator decision (2026-09-04): do not block
-        # a repurchase for wash_sale_lookback_days on the strength of a netted-out lot loss.
+        # it disposes of is individually underwater. Since v2.95.0 the exit's lastNettedLossDate
+        # blocks a repurchase for wash_sale_lookback_days instead (Step 2).
         net_exit_note = ""
         priced_qty = priced_lot_quantity(lots)
         profitable_qty = profitable_lot_quantity(lots, price)
@@ -1645,8 +1715,8 @@ def step6b_finalize_buys(
     """
     cfg = ctx.config
 
-    if ctx.unrealized_loss_buy_halt:
-        planned_buys = {}  # v2.92.0 backstop — Step 3 already planned nothing
+    if ctx.unrealized_loss_buy_halt or ctx.wash_history_buy_halt:
+        planned_buys = {}  # v2.92.0/v2.95.0 backstop — Step 3 already planned nothing
 
     selling_syms = _selling_symbols(ctx)
     planned_buys = {s: d for s, d in planned_buys.items() if s not in selling_syms and s not in ctx.blocked_symbols}

@@ -1,6 +1,6 @@
 # bot/ — Python implementation of CLAUDE.md
 
-A direct, ordered translation of the markdown spec in `../CLAUDE.md` (v2.94.0 — bump this
+A direct, ordered translation of the markdown spec in `../CLAUDE.md` (v2.95.0 — bump this
 stamp whenever CLAUDE.md's own version changes) into runnable Python. `CLAUDE.md` stays the maintained business-rules spec; this package is what actually
 executes it. Two ways to run it:
 
@@ -204,7 +204,12 @@ file, price history, and a journal mirror — see "Google Drive state sync" abov
   "fifty_two_week_highs": {                      // every target symbol; omit a symbol whose 52-week high isn't available — the 52_week_high_guard check fails open (allows the buy) for a missing entry
     "TQQQ": 89.31
   },
-  "net_realized_gains_ytd_pretrade": 20113.23    // Jan 1 -> current_date, equity asset class, BEFORE this cycle's sells
+  "net_realized_gains_ytd_pretrade": 20113.23,   // Jan 1 -> current_date, equity asset class, BEFORE this cycle's sells
+  "account_numbers": ["<traded>", "<other>"],    // EVERY account the owner holds, not just the traded one
+  "recent_closed_trades": {                      // closed equity trades, at least wash_sale_lookback_days back, per account. [] = no trades; OMIT an account whose history could not be read (no buys this cycle, sells unaffected)
+    "<traded>": [ { "symbol": "HOOD", "timestamp": "2026-11-16T14:49:53Z", "price": "74.97", "realized_gain": "-903.51" } ],
+    "<other>": []
+  }
 }
 ```
 

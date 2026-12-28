@@ -204,6 +204,8 @@ class RunContext:
         # target position currently underwater vs. avg_cost_basis (gains don't offset it)
     unrealized_loss_buy_halt: Optional[str] = None  # v2.92.0 — set by Step 3 when
         # total_unrealized_losses > total_unrealized_losses_threshold: no buys at all this cycle
+    wash_history_buy_halt: Optional[str] = None  # v2.95.0 — set by arm_wash_guard_from_broker when
+        # the closed-trade history of any of the owner's accounts is missing: no buys this cycle
 
     momentum_scores: Dict[str, MomentumScore] = field(default_factory=dict)  # ranks the
                                                                           # Underweight fill order (Step 3)

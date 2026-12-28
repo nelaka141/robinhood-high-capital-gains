@@ -59,6 +59,14 @@ class BrokerClient(Protocol):
         (Step 6, to finalize tax_reserve) — must reflect same-session fills immediately."""
         ...
 
+    def get_recent_closed_trades(self) -> Dict[str, Optional[List[dict]]]:
+        """Closed equity trades covering at least the last `wash_sale_lookback_days`, for EVERY
+        account the owner holds (not just the traded one), keyed by account number. Each trade is
+        {"symbol", "timestamp" (ISO 8601), "price", "realized_gain"}. An account with no trades
+        maps to []; an account whose history could not be read maps to None, which stops all buys
+        this cycle (steps.arm_wash_guard_from_broker)."""
+        ...
+
     def place_market_order(
         self,
         account_number: str,
@@ -142,6 +150,12 @@ class RobinStocksBroker:
             "robin_stocks doesn't expose the aggregate realized-P&L endpoint the Robinhood app "
             "uses. A local ledger reconciled from get_all_stock_orders() fills is a reasonable "
             "fallback — wire it up before running Step 1/6 live."
+        )
+
+    def get_recent_closed_trades(self) -> Dict[str, Optional[List[dict]]]:
+        raise NotImplementedError(
+            "robin_stocks doesn't expose per-trade realized P&L. Wire this to a real source for "
+            "every account the owner holds before running live — the wash-sale buy-guard reads it."
         )
 
     def place_market_order(
